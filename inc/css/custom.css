@@ -21,6 +21,10 @@
 .cart-arsip svg {
     color: var(--bs-white);
 }
+.page-title,
+.page-header {
+    margin-bottom: 20px;
+}
 .page-title {
     color: var(--velocitytoko-color-main);
     font-weight: bold;

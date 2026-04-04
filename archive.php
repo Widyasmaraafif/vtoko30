@@ -14,7 +14,6 @@ defined('ABSPATH') || exit;
 get_header();
 
 $container = vtoko30theme_option('justg_container_type', 'container');
-$pagebg = vtoko30theme_option('velocity_page_image');
 ?>
 
 <div class="wrapper" id="archive-wrapper">
@@ -27,27 +26,27 @@ $pagebg = vtoko30theme_option('velocity_page_image');
 
             <main class="site-main" id="main">
 
-                <?php justg_breadcrumb();
-                velocity_title();
+                <header class="page-header">
+                    <?php
+                    justg_breadcrumb();
+                    velocity_title();
+                    ?>
+                </header><!-- .page-header -->
+
+                <?php
                 if (have_posts()) {
-                    // Start the loop.
                     while (have_posts()) {
                         the_post();
-
-                        /*
-						 * Include the Post-Format-specific template for the content.
-						 * If you want to override this in a child theme, then include a file
-						 * called content-___.php (where ___ is the Post Format name) and that will be used instead.
-						 */
                         get_template_part('loop-templates/content', get_post_format());
                     }
                 } else {
                     get_template_part('loop-templates/content', 'none');
                 }
                 ?>
+
                 <!-- Display the pagination component. -->
-                <?php justg_pagination();
-                ?>
+                <?php justg_pagination(); ?>
+
             </main><!-- #main -->
 
             <!-- Do the right sidebar check. -->

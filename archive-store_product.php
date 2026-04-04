@@ -15,11 +15,8 @@ $container = vtoko30theme_option('justg_container_type', 'container');
 ?>
 
 <div class="wrapper" id="archive-wrapper">
-
     <div class="<?php echo esc_attr($container); ?>" id="content" tabindex="-1">
-
         <div class="row">
-
             <main class="site-main col-12" id="main">
 
                 <header class="page-header block-primary">
@@ -34,11 +31,8 @@ $container = vtoko30theme_option('justg_container_type', 'container');
                 </div>
 
             </main><!-- #main -->
-
         </div><!-- .row -->
-
     </div><!-- #content -->
-
 </div><!-- #archive-wrapper -->
 
 <?php

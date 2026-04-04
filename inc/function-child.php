@@ -128,6 +128,12 @@ function velocity_title()
  */
 add_filter('template_include', 'vtoko30_override_plugin_templates', 20);
 function vtoko30_override_plugin_templates($template) {
+    if (is_singular('store_product')) {
+        $new_template = get_stylesheet_directory() . '/single-store_product.php';
+        if (file_exists($new_template)) {
+            return $new_template;
+        }
+    }
     if (is_post_type_archive('store_product')) {
         $new_template = get_stylesheet_directory() . '/archive-store_product.php';
         if (file_exists($new_template)) {
