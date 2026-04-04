@@ -10,20 +10,24 @@
  */
 
 get_header();
-$container  = velocitytheme_option('justg_container_type', 'container');
-$sliders = velocitytheme_option('slider_repeat');
+$container  = vtoko30theme_option('justg_container_type', 'container');
+$sliders = vtoko30theme_option('slider_repeat', []);
 ?>
 <div class="wrapper mt-3 mt-md-0" id="page-wrapper">
     <div class="" id="content">
         <div id="carouselExampleInterval" class="carousel slide border" data-bs-ride="carousel">
             <div class="carousel-inner">
                 <?php $i = 0;
-                foreach ($sliders as $slider) : $i++;
-                $active = $i==1 ? 'active' : '';?>
-                    <div class="carousel-item <?php echo $active;?>" data-bs-interval="3000">
-                        <img class="ratio ratio-16x9" src="<?php echo $slider['imgslider']; ?>" alt="...">
-                    </div>
-                <?php endforeach; ?>
+                if (is_array($sliders) && !empty($sliders)) :
+                    foreach ($sliders as $slider) : $i++;
+                        $active = $i == 1 ? 'active' : ''; ?>
+                        <div class="carousel-item <?php echo $active; ?>" data-bs-interval="3000">
+                            <div style="aspect-ratio: 960/350; width: 100%; overflow: hidden;">
+                                <img class="d-block w-100 h-100 object-fit-cover" src="<?php echo $slider['imgslider']; ?>" alt="...">
+                            </div>
+                        </div>
+                    <?php endforeach;
+                endif; ?>
             </div>
             <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleInterval" data-bs-slide="prev">
                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -39,10 +43,10 @@ $sliders = velocitytheme_option('slider_repeat');
             <?php do_action('justg_before_content'); ?>
             <main class="site-main" id="main" role="main">
                 <h3 class="title-single-part"><?php echo get_option('blogname') . ' - ' . get_option('blogdescription'); ?></h3>
-                <div class="produk-home">
+                <div class="produk-home ">
                     
                     <?php
-                    echo do_shortcode('[wp_store_shop]');
+                    echo do_shortcode('[wp_store_shop per_page="6"]');
                     ?>
                 </div>
 
@@ -51,13 +55,13 @@ $sliders = velocitytheme_option('slider_repeat');
                     'posts_per_page' => 3,
                     'showposts' => 3,
                     'post_type' => 'post',
-                    'cat' => velocitytheme_option('velocity_news'),
+                    'cat' => vtoko30theme_option('velocity_news'),
                 );
                 $wp_query = new WP_Query($args);
                 if ($wp_query->have_posts()) : ?>
-                    <div class="blog-home">
-                        <?php if (!empty(velocitytheme_option('velocity_judul_news'))) { ?>
-                            <h3 class="title-single-part"><?php echo velocitytheme_option('velocity_judul_news'); ?></h3>
+                    <div class="blog-home mt-4">
+                        <?php if (!empty(vtoko30theme_option('velocity_judul_news'))) { ?>
+                            <h3 class="title-single-part"><?php echo vtoko30theme_option('velocity_judul_news'); ?></h3>
                         <?php } ?>
                         <div class="row mx-0">
                             <?php while ($wp_query->have_posts()) : $wp_query->the_post(); ?>

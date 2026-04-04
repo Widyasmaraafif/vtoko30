@@ -7,7 +7,7 @@
 <div class="py-2 header-container">
     <div class="row text-center align-items-center py-0 m-0">
         <div class="col-md-4 p-0 text-md-start">
-            <?php $sitelogo = velocitytheme_option('custom_logo'); ?>
+            <?php $sitelogo = vtoko30theme_option('custom_logo'); ?>
             <div class="position-relative">
                 <?php if ($sitelogo) : ?>
                     <a href="<?php get_home_url(); ?>">

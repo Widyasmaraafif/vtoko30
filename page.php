@@ -15,8 +15,8 @@
 defined('ABSPATH') || exit;
 
 get_header();
-$container         = velocitytheme_option('justg_container_type', 'container');
-$pagebg = velocitytheme_option('velocity_page_image');
+$container         = vtoko30theme_option('justg_container_type', 'container');
+$pagebg = vtoko30theme_option('velocity_page_image');
 ?>
 
 <div class="wrapper" id="page-wrapper">

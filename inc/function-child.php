@@ -122,3 +122,309 @@ function velocity_title()
         return '<h1 class="h4 fw-bold text-uppercase velocity-postheader velocity-judul colortheme">Search Results for: "' . get_search_query() . '"</h1>';
     }
 }
+
+/**
+ * Override plugin templates to use theme templates.
+ */
+add_filter('template_include', 'vtoko30_override_plugin_templates', 20);
+function vtoko30_override_plugin_templates($template) {
+    if (is_post_type_archive('store_product')) {
+        $new_template = get_stylesheet_directory() . '/archive-store_product.php';
+        if (file_exists($new_template)) {
+            return $new_template;
+        }
+    }
+    if (is_tax('store_product_cat')) {
+        $new_template = get_stylesheet_directory() . '/taxonomy-store_product_cat.php';
+        if (file_exists($new_template)) {
+            return $new_template;
+        }
+    }
+    return $template;
+}
+
+if (!function_exists('vtoko30theme_option')) {
+    function vtoko30theme_option($option, $default = '')
+    {
+        $settings = get_option('wp_store_settings', []);
+        
+        // Cek apakah ada di settings plugin VD Store
+        if (isset($settings[$option]) && !empty($settings[$option])) {
+            return $settings[$option];
+        }
+
+        // Jika tidak ada, fallback ke velocitytheme_option (Customizer)
+        if (function_exists('velocitytheme_option')) {
+            return velocitytheme_option($option, $default);
+        }
+
+        return $default;
+    }
+}
+
+add_action('vtoko30_style_settings', 'vtoko30_display_style_settings');
+function vtoko30_display_style_settings() {
+    $sliders = vtoko30theme_option('slider_repeat', []);
+    if (!is_array($sliders)) {
+        $sliders = [];
+    }
+    $custom_logo = vtoko30theme_option('custom_logo');
+    $velocity_news = vtoko30theme_option('velocity_news');
+    $velocity_judul_news = vtoko30theme_option('velocity_judul_news');
+    $body_bg_color = vtoko30theme_option('body_bg_color', '#ffffff');
+    $body_bg_image = vtoko30theme_option('body_bg_image');
+    $body_bg_repeat = vtoko30theme_option('body_bg_repeat', 'no-repeat');
+    $body_bg_position = vtoko30theme_option('body_bg_position', 'center top');
+    $body_bg_size = vtoko30theme_option('body_bg_size', 'cover');
+    $body_bg_attachment = vtoko30theme_option('body_bg_attachment', 'scroll');
+    ?>
+    <div x-data="{ 
+        sliders: <?php echo esc_attr(json_encode($sliders)); ?>,
+        custom_logo: '<?php echo esc_attr($custom_logo); ?>',
+        custom_logo_url: '<?php echo esc_attr($custom_logo ? wp_get_attachment_image_url($custom_logo, 'thumbnail') : ''); ?>',
+        body_bg_image: '<?php echo esc_attr($body_bg_image); ?>',
+        body_bg_image_url: '<?php echo esc_attr($body_bg_image ? wp_get_attachment_image_url($body_bg_image, 'thumbnail') : ''); ?>',
+        addSlider() {
+            this.sliders.push({ imgslider: '', imgurl: '' });
+        },
+        removeSlider(index) {
+            this.sliders.splice(index, 1);
+        },
+        selectLogo() {
+            const frame = wp.media({
+                title: 'Pilih Logo Web',
+                button: { text: 'Gunakan Logo' },
+                multiple: false
+            });
+            frame.on('select', () => {
+                const attachment = frame.state().get('selection').first().toJSON();
+                this.custom_logo = attachment.id;
+                this.custom_logo_url = attachment.sizes.thumbnail ? attachment.sizes.thumbnail.url : attachment.url;
+            });
+            frame.open();
+        },
+        selectBgImage() {
+            const frame = wp.media({
+                title: 'Pilih Background Web',
+                button: { text: 'Gunakan Gambar' },
+                multiple: false
+            });
+            frame.on('select', () => {
+                const attachment = frame.state().get('selection').first().toJSON();
+                this.body_bg_image = attachment.id;
+                this.body_bg_image_url = attachment.sizes.thumbnail ? attachment.sizes.thumbnail.url : attachment.url;
+            });
+            frame.open();
+        },
+        selectSliderImage(index) {
+            const frame = wp.media({
+                title: 'Pilih Gambar Slider',
+                button: { text: 'Gunakan Gambar' },
+                multiple: false
+            });
+            frame.on('select', () => {
+                const attachment = frame.state().get('selection').first().toJSON();
+                this.sliders[index].imgslider = attachment.url;
+                this.sliders[index].imgurl = attachment.sizes.thumbnail ? attachment.sizes.thumbnail.url : attachment.url;
+            });
+            frame.open();
+        }
+    }" class="wp-store-mt-4">
+        
+        <div class="wp-store-mb-6">
+            <h4 class="wp-store-subtitle-small">Logo Web</h4>
+            <div class="wp-store-flex wp-store-items-center wp-store-mt-2">
+                <div class="wp-store-mr-4" style="width: 100px; height: 100px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; background: #f9f9f9; margin-right: 15px;">
+                    <template x-if="custom_logo_url">
+                        <img :src="custom_logo_url" style="max-width: 100%; max-height: 100%;">
+                    </template>
+                    <template x-if="!custom_logo_url">
+                        <span class="dashicons dashicons-format-image" style="font-size: 40px; width: 40px; height: 40px; color: #ccc;"></span>
+                    </template>
+                </div>
+                <div>
+                    <input type="hidden" name="custom_logo" :value="custom_logo">
+                    <button type="button" class="wp-store-btn wp-store-btn-secondary wp-store-btn-sm" @click="selectLogo()">Pilih Logo</button>
+                    <button type="button" class="wp-store-btn wp-store-btn-danger wp-store-btn-sm" @click="custom_logo=''; custom_logo_url=''" x-show="custom_logo">Hapus</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="wp-store-box-gray wp-store-mt-4">
+            <h4 class="wp-store-subtitle-small">Background Website</h4>
+            <div class="wp-store-grid-2 wp-store-mt-2">
+                <div>
+                    <label class="wp-store-label">Background Color</label>
+                    <input name="body_bg_color" type="color" class="wp-store-input" value="<?php echo esc_attr($body_bg_color); ?>" style="height: 40px; padding: 2px;">
+                </div>
+                <div>
+                    <label class="wp-store-label">Background Image</label>
+                    <div class="wp-store-flex wp-store-items-center">
+                        <div class="wp-store-mr-2" style="width: 50px; height: 50px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; background: #fff; margin-right: 10px;">
+                            <template x-if="body_bg_image_url">
+                                <img :src="body_bg_image_url" style="max-width: 100%; max-height: 100%;">
+                            </template>
+                            <template x-if="!body_bg_image_url">
+                                <span class="dashicons dashicons-format-image" style="color: #ccc;"></span>
+                            </template>
+                        </div>
+                        <input type="hidden" name="body_bg_image" :value="body_bg_image">
+                        <button type="button" class="wp-store-btn wp-store-btn-secondary wp-store-btn-sm" @click="selectBgImage()">Pilih Gambar</button>
+                        <button type="button" class="wp-store-btn wp-store-btn-danger wp-store-btn-sm" @click="body_bg_image=''; body_bg_image_url=''" x-show="body_bg_image">Hapus</button>
+                    </div>
+                </div>
+            </div>
+            <div class="wp-store-grid-4 wp-store-mt-4">
+                <div>
+                    <label class="wp-store-label">Background Repeat</label>
+                    <select name="body_bg_repeat" class="wp-store-input">
+                        <option value="no-repeat" <?php selected($body_bg_repeat, 'no-repeat'); ?>>No Repeat</option>
+                        <option value="repeat" <?php selected($body_bg_repeat, 'repeat'); ?>>Repeat All</option>
+                        <option value="repeat-x" <?php selected($body_bg_repeat, 'repeat-x'); ?>>Repeat Horizontal</option>
+                        <option value="repeat-y" <?php selected($body_bg_repeat, 'repeat-y'); ?>>Repeat Vertical</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="wp-store-label">Background Position</label>
+                    <select name="body_bg_position" class="wp-store-input">
+                        <option value="left top" <?php selected($body_bg_position, 'left top'); ?>>Left Top</option>
+                        <option value="center top" <?php selected($body_bg_position, 'center top'); ?>>Center Top</option>
+                        <option value="right top" <?php selected($body_bg_position, 'right top'); ?>>Right Top</option>
+                        <option value="left center" <?php selected($body_bg_position, 'left center'); ?>>Left Center</option>
+                        <option value="center center" <?php selected($body_bg_position, 'center center'); ?>>Center Center</option>
+                        <option value="right center" <?php selected($body_bg_position, 'right center'); ?>>Right Center</option>
+                        <option value="left bottom" <?php selected($body_bg_position, 'left bottom'); ?>>Left Bottom</option>
+                        <option value="center bottom" <?php selected($body_bg_position, 'center bottom'); ?>>Center Bottom</option>
+                        <option value="right bottom" <?php selected($body_bg_position, 'right bottom'); ?>>Right Bottom</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="wp-store-label">Background Size</label>
+                    <select name="body_bg_size" class="wp-store-input">
+                        <option value="auto" <?php selected($body_bg_size, 'auto'); ?>>Auto</option>
+                        <option value="cover" <?php selected($body_bg_size, 'cover'); ?>>Cover</option>
+                        <option value="contain" <?php selected($body_bg_size, 'contain'); ?>>Contain</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="wp-store-label">Background Attachment</label>
+                    <select name="body_bg_attachment" class="wp-store-input">
+                        <option value="scroll" <?php selected($body_bg_attachment, 'scroll'); ?>>Scroll</option>
+                        <option value="fixed" <?php selected($body_bg_attachment, 'fixed'); ?>>Fixed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="wp-store-mb-6">
+            <h4 class="wp-store-subtitle-small">Slider Toko</h4>
+            <p class="wp-store-helper wp-store-mb-4">Tambahkan gambar slider untuk halaman utama.</p>
+            <div class="wp-store-mt-2">
+                <template x-for="(slider, index) in sliders" :key="index">
+                    <div class="wp-store-flex wp-store-items-center wp-store-mb-4 p-3 border rounded" style="background: #fdfdfd; border: 1px solid #eee; margin-bottom: 10px; display: flex; align-items: center; gap: 15px;">
+                        <div style="width: 80px; height: 60px; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; background: #fff;">
+                            <template x-if="slider.imgslider">
+                                <img :src="slider.imgslider" style="max-width: 100%; max-height: 100%;">
+                            </template>
+                            <template x-if="!slider.imgslider">
+                                <span class="dashicons dashicons-format-image" style="color: #ccc;"></span>
+                            </template>
+                        </div>
+                        <div style="flex-grow: 1;">
+                            <input type="hidden" name="slider_repeat_img[]" :value="slider.imgslider">
+                            <button type="button" class="wp-store-btn wp-store-btn-secondary wp-store-btn-sm" @click="selectSliderImage(index)">Pilih Gambar</button>
+                            <button type="button" class="wp-store-btn wp-store-btn-danger wp-store-btn-sm" @click="removeSlider(index)">Hapus</button>
+                        </div>
+                    </div>
+                </template>
+                <button type="button" class="wp-store-btn wp-store-btn-secondary wp-store-btn-sm" @click="addSlider()">+ Tambah Slider</button>
+            </div>
+        </div>
+
+        <div class="wp-store-grid-2 wp-store-mt-4">
+            <div>
+                <label class="wp-store-label">Judul Artikel Utama</label>
+                <input name="velocity_judul_news" type="text" class="wp-store-input" value="<?php echo esc_attr($velocity_judul_news); ?>" placeholder="Contoh: Artikel Terbaru">
+            </div>
+            <div>
+                <label class="wp-store-label">Kategori Artikel Utama (ID)</label>
+                <input name="velocity_news" type="text" class="wp-store-input" value="<?php echo esc_attr($velocity_news); ?>" placeholder="Contoh: 1,2,3">
+                <p class="wp-store-helper">Masukkan ID kategori yang ingin ditampilkan di home.</p>
+            </div>
+        </div>
+
+    </div>
+    <?php
+}
+
+add_filter('wp_store_save_settings', 'vtoko30_save_custom_settings', 10, 2);
+function vtoko30_save_custom_settings($settings, $params) {
+    if (isset($params['slider_repeat_img']) && is_array($params['slider_repeat_img'])) {
+        $sliders = [];
+        foreach ($params['slider_repeat_img'] as $img) {
+            if (!empty($img)) {
+                $sliders[] = ['imgslider' => sanitize_text_field($img)];
+            }
+        }
+        $settings['slider_repeat'] = $sliders;
+    }
+    if (isset($params['custom_logo'])) {
+        $settings['custom_logo'] = sanitize_text_field($params['custom_logo']);
+    }
+    if (isset($params['velocity_judul_news'])) {
+        $settings['velocity_judul_news'] = sanitize_text_field($params['velocity_judul_news']);
+    }
+    if (isset($params['velocity_news'])) {
+        $settings['velocity_news'] = sanitize_text_field($params['velocity_news']);
+    }
+    if (isset($params['body_bg_color'])) {
+        $settings['body_bg_color'] = sanitize_hex_color($params['body_bg_color']);
+    }
+    if (isset($params['body_bg_image'])) {
+        $settings['body_bg_image'] = sanitize_text_field($params['body_bg_image']);
+    }
+    if (isset($params['body_bg_repeat'])) {
+        $settings['body_bg_repeat'] = sanitize_text_field($params['body_bg_repeat']);
+    }
+    if (isset($params['body_bg_position'])) {
+        $settings['body_bg_position'] = sanitize_text_field($params['body_bg_position']);
+    }
+    if (isset($params['body_bg_size'])) {
+        $settings['body_bg_size'] = sanitize_text_field($params['body_bg_size']);
+    }
+    if (isset($params['body_bg_attachment'])) {
+        $settings['body_bg_attachment'] = sanitize_text_field($params['body_bg_attachment']);
+    }
+    return $settings;
+}
+
+add_action('wp_head', 'vtoko30_output_background_css', 100);
+function vtoko30_output_background_css() {
+    $bg_color = vtoko30theme_option('body_bg_color');
+    $bg_image_id = vtoko30theme_option('body_bg_image');
+    $bg_repeat = vtoko30theme_option('body_bg_repeat');
+    $bg_position = vtoko30theme_option('body_bg_position');
+    $bg_size = vtoko30theme_option('body_bg_size');
+    $bg_attachment = vtoko30theme_option('body_bg_attachment');
+
+    $css = '';
+    if ($bg_color) {
+        $css .= 'background-color: ' . $bg_color . ' !important;';
+    }
+    if ($bg_image_id) {
+        $bg_image_url = wp_get_attachment_image_url($bg_image_id, 'full');
+        if ($bg_image_url) {
+            $css .= 'background-image: url(' . esc_url($bg_image_url) . ') !important;';
+            $css .= 'background-repeat: ' . $bg_repeat . ' !important;';
+            $css .= 'background-position: ' . $bg_position . ' !important;';
+            $css .= 'background-size: ' . $bg_size . ' !important;';
+            $css .= 'background-attachment: ' . $bg_attachment . ' !important;';
+        }
+    }
+
+    if ($css) {
+        echo '<style id="vtoko30-custom-background">
+            body, [data-bs-theme=light] body { ' . $css . ' }
+        </style>';
+    }
+}
