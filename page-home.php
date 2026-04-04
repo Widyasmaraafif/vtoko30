@@ -40,34 +40,9 @@ $sliders = velocitytheme_option('slider_repeat');
             <main class="site-main" id="main" role="main">
                 <h3 class="title-single-part"><?php echo get_option('blogname') . ' - ' . get_option('blogdescription'); ?></h3>
                 <div class="produk-home">
+                    
                     <?php
-                    $paged = (get_query_var('page')) ? get_query_var('page') : 1;
-                    $argprod = array(
-                        'posts_per_page' => 8,
-                        'post_type' => 'store_product',
-                        'paged' => $paged,
-                    );
-                    $produk_query = new WP_Query($argprod);
-
-                    if ($produk_query->have_posts()) :
-                        echo '<div class="row m-0">';
-                        while ($produk_query->have_posts()) {
-                            $produk_query->the_post();
-                            do_action('render_shop');
-                        }
-                        echo '</div>';
-
-                        // Fungsi pagination
-                        echo '<div class="pagination pagi-home">';
-                        echo paginate_links([
-                            'total' => $produk_query->max_num_pages,
-                            'current' => $paged,
-                            'prev_text' => __('&laquo; Prev'),
-                            'next_text' => __('Next &raquo;'),
-                        ]);
-                        echo '</div>';
-                        wp_reset_query();
-                    endif;
+                    echo do_shortcode('[wp_store_shop]');
                     ?>
                 </div>
 
