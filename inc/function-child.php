@@ -183,6 +183,7 @@ function vtoko30_display_style_settings() {
     $body_bg_position = vtoko30theme_option('body_bg_position', 'center top');
     $body_bg_size = vtoko30theme_option('body_bg_size', 'cover');
     $body_bg_attachment = vtoko30theme_option('body_bg_attachment', 'scroll');
+    $theme_primary = vtoko30theme_option('theme_primary', '#2563eb');
     ?>
     <div x-data="{ 
         sliders: <?php echo esc_attr(json_encode($sliders)); ?>,
@@ -236,7 +237,16 @@ function vtoko30_display_style_settings() {
             frame.open();
         }
     }" class="wp-store-mt-4">
-        
+
+        <!-- <div class="wp-store-mb-6">
+            <h4 class="wp-store-subtitle-small">Warna Utama</h4>
+            <div class="wp-store-mt-2">
+                <label class="wp-store-label">Primary Color</label>
+                <input name="theme_primary" type="color" class="wp-store-input" value="<?php echo esc_attr($theme_primary); ?>" style="height: 40px; padding: 2px;">
+                <p class="wp-store-helper">Warna utama untuk tema (tombol, link, dll).</p>
+            </div>
+        </div> -->
+
         <div class="wp-store-mb-6">
             <h4 class="wp-store-subtitle-small">Logo Web</h4>
             <div class="wp-store-flex wp-store-items-center wp-store-mt-2">
@@ -401,11 +411,23 @@ function vtoko30_save_custom_settings($settings, $params) {
     if (isset($params['body_bg_attachment'])) {
         $settings['body_bg_attachment'] = sanitize_text_field($params['body_bg_attachment']);
     }
+    if (isset($params['theme_primary'])) {
+        $settings['theme_primary'] = sanitize_hex_color($params['theme_primary']);
+    }
     return $settings;
 }
 
-add_action('wp_head', 'vtoko30_output_background_css', 100);
-function vtoko30_output_background_css() {
+add_action('wp_head', 'vtoko30_output_custom_css', 100);
+function vtoko30_output_custom_css() {
+    $primary_color = vtoko30theme_option('theme_primary');
+    if ($primary_color) {
+        echo '<style id="vtoko30-custom-colors">
+            :root {
+                --velocitytoko-color-main: ' . $primary_color . ';
+            }
+        </style>';
+    }
+
     $bg_color = vtoko30theme_option('body_bg_color');
     $bg_image_id = vtoko30theme_option('body_bg_image');
     $bg_repeat = vtoko30theme_option('body_bg_repeat');

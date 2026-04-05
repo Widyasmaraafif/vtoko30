@@ -65,7 +65,7 @@ $sliders = vtoko30theme_option('slider_repeat', []);
                         <?php } ?>
                         <div class="row mx-0">
                             <?php while ($wp_query->have_posts()) : $wp_query->the_post(); ?>
-                                <article <?php post_class('row mx-0 border p-md-2 p-2 rounded mb-3'); ?> id="post-<?php the_ID(); ?>">
+                                <article <?php post_class('row mx-0 border p-md-2 p-2 rounded mb-3 d-flex align-items-center'); ?> id="post-<?php the_ID(); ?>">
                                     <div class="col-md-2 p-md-2 p-0">
                                         <?php if (has_post_thumbnail()) { ?>
                                             <div class="ratio ratio-1x1">
@@ -82,7 +82,7 @@ $sliders = vtoko30theme_option('slider_repeat', []);
                                                 <a class="colortheme text-uppercase" href="<?php the_permalink(); ?>" title="<?php the_title_attribute(); ?>"><?php echo the_title(); ?></a>
                                             </h6>
                                         </div>
-                                        <div class="entry-content">
+                                        <div class="entry-content d-flex align-items-center">
                                             <?php $content = get_the_content();
                                             $trimmed_content = wp_trim_words($content, 30);
                                             echo $trimmed_content; ?>
